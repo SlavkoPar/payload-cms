@@ -70,6 +70,7 @@ export interface Config {
     users: User;
     media: Media;
     services: Service;
+    plants: Plant;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -80,6 +81,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
+    plants: PlantsSelect<false> | PlantsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -205,6 +207,30 @@ export interface Service {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "plants".
+ */
+export interface Plant {
+  id: number;
+  name: string;
+  /**
+   * Generated from the name when left empty.
+   */
+  slug?: string | null;
+  latinName?: string | null;
+  category: 'houseplant' | 'succulent' | 'herb' | 'flowering' | 'tree';
+  description?: string | null;
+  light?: ('low' | 'indirect' | 'full-sun') | null;
+  watering?: ('rarely' | 'weekly' | 'moist') | null;
+  /**
+   * Non-toxic to cats and dogs.
+   */
+  petSafe?: boolean | null;
+  image?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -238,6 +264,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'services';
         value: number | Service;
+      } | null)
+    | ({
+        relationTo: 'plants';
+        value: number | Plant;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -338,6 +368,23 @@ export interface ServicesSelect<T extends boolean = true> {
         label?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "plants_select".
+ */
+export interface PlantsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  latinName?: T;
+  category?: T;
+  description?: T;
+  light?: T;
+  watering?: T;
+  petSafe?: T;
+  image?: T;
   updatedAt?: T;
   createdAt?: T;
 }

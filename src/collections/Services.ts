@@ -1,11 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-const slugify = (value: string): string =>
-  value
-    .toLowerCase()
-    .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+import { slugFrom } from '../utilities/slugify'
 
 /**
  * A service pillar shown on the site (e.g. "Social Media Care & Growth"),
@@ -37,13 +32,7 @@ export const Services: CollectionConfig = {
         description: 'Used for the on-page anchor link. Generated from the title when left empty.',
       },
       hooks: {
-        beforeValidate: [
-          ({ value, data }) => {
-            if (typeof value === 'string' && value.trim()) return slugify(value)
-            if (typeof data?.title === 'string') return slugify(data.title)
-            return value
-          },
-        ],
+        beforeValidate: [slugFrom('title')],
       },
     },
     {

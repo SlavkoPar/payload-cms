@@ -41,6 +41,72 @@ const services = [
   },
 ]
 
+const plants = [
+  {
+    name: 'Monstera',
+    latinName: 'Monstera deliciosa',
+    category: 'houseplant',
+    description: 'Fast-growing climber known for its large, split leaves. Give it a moss pole and room to spread.',
+    light: 'indirect',
+    watering: 'weekly',
+    petSafe: false,
+  },
+  {
+    name: 'Snake Plant',
+    latinName: 'Dracaena trifasciata',
+    category: 'houseplant',
+    description: 'Upright, sword-shaped leaves and a tolerance for neglect make it a reliable beginner plant.',
+    light: 'low',
+    watering: 'rarely',
+    petSafe: false,
+  },
+  {
+    name: 'Spider Plant',
+    latinName: 'Chlorophytum comosum',
+    category: 'houseplant',
+    description: 'Arching striped foliage that sends out baby plantlets on long stems, easy to propagate.',
+    light: 'indirect',
+    watering: 'weekly',
+    petSafe: true,
+  },
+  {
+    name: 'Aloe Vera',
+    latinName: 'Aloe barbadensis miller',
+    category: 'succulent',
+    description: 'Fleshy, gel-filled leaves. Needs sharp drainage and should dry out fully between waterings.',
+    light: 'full-sun',
+    watering: 'rarely',
+    petSafe: false,
+  },
+  {
+    name: 'Basil',
+    latinName: 'Ocimum basilicum',
+    category: 'herb',
+    description: 'Aromatic kitchen herb. Pinch out the flower buds to keep the leaves coming.',
+    light: 'full-sun',
+    watering: 'moist',
+    petSafe: true,
+  },
+  {
+    name: 'Peace Lily',
+    latinName: 'Spathiphyllum wallisii',
+    category: 'flowering',
+    description: 'Glossy dark leaves with white spathes. Droops visibly when thirsty and recovers quickly.',
+    light: 'low',
+    watering: 'moist',
+    petSafe: false,
+  },
+  {
+    name: 'Olive Tree',
+    latinName: 'Olea europaea',
+    category: 'tree',
+    description: 'Silvery evergreen foliage. Happiest outdoors in a sunny, sheltered spot with free-draining soil.',
+    light: 'full-sun',
+    watering: 'rarely',
+    petSafe: true,
+  },
+] as const
+
 /**
  * Fills an empty database with the LolaCMS starting content.
  * Runs on init and does nothing once content exists, so edits made in the
@@ -88,5 +154,14 @@ export const seed = async (payload: Payload): Promise<void> => {
       })
     }
     payload.logger.info(`Seeded ${services.length} services`)
+  }
+
+  const { totalDocs: plantCount } = await payload.count({ collection: 'plants' })
+
+  if (plantCount === 0) {
+    for (const plant of plants) {
+      await payload.create({ collection: 'plants', data: plant })
+    }
+    payload.logger.info(`Seeded ${plants.length} plants`)
   }
 }

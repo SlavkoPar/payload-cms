@@ -17,4 +17,11 @@ test.describe('Frontend', () => {
 
     await expect(heading).toHaveText("We don't just create. We keep your digital presence growing.")
   })
+
+  test('lists plants', async ({ page }) => {
+    await page.goto('http://localhost:3000/plants')
+
+    await expect(page.locator('h1').first()).toHaveText('Plants')
+    await expect(page.getByRole('heading', { name: 'Snake Plant' })).toBeVisible()
+  })
 })

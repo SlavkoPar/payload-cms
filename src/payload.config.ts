@@ -8,6 +8,7 @@ import sharp from 'sharp'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Services } from './collections/Services'
+import { Plants } from './collections/Plants'
 import { SiteSettings } from './globals/SiteSettings'
 import { seed } from './seed'
 
@@ -21,7 +22,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Services],
+  collections: [Users, Media, Services, Plants],
   globals: [SiteSettings],
   onInit: seed,
   editor: lexicalEditor(),

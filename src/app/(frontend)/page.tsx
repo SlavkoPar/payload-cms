@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { getPayload } from 'payload'
 import React from 'react'
 
@@ -32,6 +33,7 @@ export default async function HomePage() {
             </a>
           ))}
           {partner?.heading && <a href="#partner">{partner.heading}</a>}
+          <Link href="/plants">Plants</Link>
         </nav>
       </header>
 
