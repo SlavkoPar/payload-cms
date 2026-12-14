@@ -1,0 +1,43 @@
+# Render Blueprint: New > Blueprint in the Render dashboard, then pick this repo.
+# Plans and region are starting points; change them here before the first apply
+# (the region cannot be changed afterwards).
+
+databases:
+  - name: lolacms-db
+    plan: basic-256mb # paid; the "free" plan is deleted after about 30 days
+    region: frankfurt
+    databaseName: lolacms
+    user: lolacms
+
+services:
+  - type: web
+    name: lolacms
+    runtime: node
+    plan: free # sleeps when idle; use "starter" for an always-on site
+    region: frankfurt
+    # --prod=false: the build needs devDependencies (TypeScript) even though
+    # Render sets NODE_ENV=production.
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm build
+    startCommand: pnpm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 22.23.5
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lolacms-db
+          property: connectionString
+      - key: PAYLOAD_SECRET
+        generateValue: true
+      # S3-compatible storage for uploads. Render asks for these on first apply.
+      # Without S3_BUCKET uploads land on the instance disk and are lost on redeploy.
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_REGION
+        value: auto

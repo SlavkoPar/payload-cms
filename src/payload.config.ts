@@ -1,5 +1,6 @@
-import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { s3Storage } from '@payloadcms/storage-s3'
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
@@ -10,6 +11,7 @@ import { Media } from './collections/Media'
 import { Services } from './collections/Services'
 import { Plants } from './collections/Plants'
 import { SiteSettings } from './globals/SiteSettings'
+import { migrations } from './migrations'
 import { seed } from './seed'
 
 const filename = fileURLToPath(import.meta.url)
@@ -30,11 +32,34 @@ export default buildConfig({
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
-  db: sqliteAdapter({
-    client: {
-      url: process.env.DATABASE_URL || '',
+  db: postgresAdapter({
+    pool: {
+      connectionString: process.env.DATABASE_URL || '',
     },
+    // Applied on startup in production, so a deploy never needs a separate migrate step.
+    prodMigrations: migrations,
   }),
   sharp,
-  plugins: [],
+  plugins: [
+    // Uploads go to S3-compatible storage (S3, Cloudflare R2) when a bucket is
+    // configured. Without one they stay on local disk, which is what dev uses.
+    s3Storage({
+      enabled: Boolean(process.env.S3_BUCKET),
+      collections: {
+        media: true,
+      },
+      bucket: process.env.S3_BUCKET || '',
+      config: {
+        credentials: {
+          accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
+          secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
+        },
+        region: process.env.S3_REGION || 'auto',
+        // Set for R2 and other non-AWS providers; leave unset for AWS S3.
+        ...(process.env.S3_ENDPOINT
+          ? { endpoint: process.env.S3_ENDPOINT, forcePathStyle: true }
+          : {}),
+      },
+    }),
+  ],
 })
